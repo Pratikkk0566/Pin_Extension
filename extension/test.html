@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Test Pinterest Organizer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 600px;
+      margin: 50px auto;
+      padding: 20px;
+    }
+    button {
+      background: #e60023;
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 10px 0;
+    }
+    button:hover {
+      background: #ad081b;
+    }
+    #result {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 8px;
+      display: none;
+    }
+    .success {
+      background: #d4edda;
+      color: #155724;
+    }
+    .error {
+      background: #f8d7da;
+      color: #721c24;
+    }
+  </style>
+</head>
+<body>
+  <h1>Pinterest Organizer Test</h1>
+  <p>Click the button below to test if the server is working:</p>
+  
+  <button onclick="testServer()">Test Server Connection</button>
+  <button onclick="testSavePin()">Test Save Pin</button>
+  
+  <div id="result"></div>
+  
+  <script>
+    async function testServer() {
+      const result = document.getElementById('result');
+      result.style.display = 'block';
+      result.textContent = 'Testing...';
+      result.className = '';
+      
+      try {
+        const response = await fetch('http://localhost:3001/api/pins');
+        if (response.ok) {
+          const pins = await response.json();
+          result.textContent = `✓ Server is working! You have ${pins.length} saved pins.`;
+          result.className = 'success';
+        } else {
+          result.textContent = '✗ Server responded but with an error';
+          result.className = 'error';
+        }
+      } catch (error) {
+        result.textContent = '✗ Cannot connect to server. Make sure it\'s running with: npm start';
+        result.className = 'error';
+      }
+    }
+    
+    async function testSavePin() {
+      const result = document.getElementById('result');
+      result.style.display = 'block';
+      result.textContent = 'Saving test pin...';
+      result.className = '';
+      
+      const testPin = {
+        imageUrl: 'https://via.placeholder.com/400',
+        title: 'Test Pin from Extension',
+        pinUrl: 'https://pinterest.com/test',
+        savedAt: new Date().toISOString()
+      };
+      
+      try {
+        const response = await fetch('http://localhost:3001/api/pins', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(testPin)
+        });
+        
+        if (response.ok) {
+          result.textContent = '✓ Test pin saved successfully! Check http://localhost:3001';
+          result.className = 'success';
+        } else {
+          result.textContent = '✗ Failed to save pin';
+          result.className = 'error';
+        }
+      } catch (error) {
+        result.textContent = '✗ Cannot connect to server: ' + error.message;
+        result.className = 'error';
+      }
+    }
+  </script>
+</body>
+</html>
